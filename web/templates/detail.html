@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}{{ opportunity.organization_name }} - News Agent{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .back-link {
+        display: inline-block;
+        margin-bottom: 20px;
+        color: #667eea;
+        text-decoration: none;
+    }
+    
+    .back-link:hover {
+        text-decoration: underline;
+    }
+    
+    .detail-header {
+        border-bottom: 3px solid #667eea;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .detail-title {
+        font-size: 2em;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    
+    .detail-subtitle {
+        font-size: 1.2em;
+        color: #7f8c8d;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .info-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .info-label {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        color: #555;
+    }
+    
+    .section {
+        margin-bottom: 30px;
+    }
+    
+    .section-title {
+        font-size: 1.4em;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #ecf0f1;
+    }
+    
+    .keywords {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .keyword-tag {
+        background: #667eea;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9em;
+    }
+    
+    .contact-info {
+        background: #e8f4f8;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+    
+    .score-display {
+        font-size: 3em;
+        font-weight: bold;
+        color: #667eea;
+        text-align: center;
+        margin: 20px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <a href="/" class="back-link">← Back to List</a>
+    
+    <div class="detail-header">
+        <div class="detail-title">{{ opportunity.organization_name }}</div>
+        {% if opportunity.grant_name %}
+        <div class="detail-subtitle">{{ opportunity.grant_name }}</div>
+        {% endif %}
+    </div>
+    
+    <!-- Основная информация -->
+    <div class="info-grid">
+        <div class="info-box">
+            <div class="info-label">📍 Location</div>
+            <div class="info-value">
+                {% if opportunity.city and opportunity.state %}
+                {{ opportunity.city }}, {{ opportunity.state }}
+                {% else %}
+                Not specified
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-label">🏢 Organization Type</div>
+            <div class="info-value">
+                {% if opportunity.organization_type %}
+                {{ opportunity.organization_type }}
+                {% else %}
+                Not specified
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-label">💰 Grant Amount</div>
+            <div class="info-value">
+                {% if opportunity.grant_amount %}
+                ${{ "{:,.0f}".format(opportunity.grant_amount) }}
+                {% else %}
+                Not specified
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-label">🏦 Funding Source</div>
+            <div class="info-value">
+                {% if opportunity.funding_source %}
+                {{ opportunity.funding_source }}
+                {% else %}
+                Not specified
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-label">📅 Deadline</div>
+            <div class="info-value">
+                {% if opportunity.deadline %}
+                {{ opportunity.deadline.strftime('%Y-%m-%d') }}
+                {% else %}
+                Not specified
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-label">🎯 Priority</div>
+            <div class="info-value">
+                {% if opportunity.priority_level == 'high' %}
+                <span class="priority-high">🔴 ВЫСОКИЙ</span>
+                {% elif opportunity.priority_level == 'medium' %}
+                <span class="priority-medium">🟡 СРЕДНИЙ</span>
+                {% else %}
+                <span class="priority-low">🟢 НИЗКИЙ</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Relevance Score -->
+    <div class="section">
+        <div class="section-title">⭐ Relevance Score</div>
+        <div class="score-display">{{ "%.0f"|format(opportunity.relevance_score) }}/100</div>
+    </div>
+    
+    <!-- Grant Purpose -->
+    {% if opportunity.grant_purpose %}
+    <div class="section">
+        <div class="section-title">📝 Grant Purpose</div>
+        <p style="line-height: 1.8; color: #555;">{{ opportunity.grant_purpose }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Technology Focus -->
+    {% if opportunity.technology_focus %}
+    <div class="section">
+        <div class="section-title">💻 Technology Focus</div>
+        <p style="line-height: 1.8; color: #555;">{{ opportunity.technology_focus }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- AI Analysis -->
+    {% if opportunity.ai_reasoning %}
+    <div class="section">
+        <div class="section-title">🤖 AI Analysis</div>
+        <p style="line-height: 1.8; color: #555; background: #f8f9fa; padding: 15px; border-radius: 8px;">
+            {{ opportunity.ai_reasoning }}
+        </p>
+    </div>
+    {% endif %}
+    
+    <!-- Keywords -->
+    {% if opportunity.keywords %}
+    <div class="section">
+        <div class="section-title">🏷️ Keywords</div>
+        <div class="keywords">
+            {% for keyword in opportunity.keywords %}
+            <span class="keyword-tag">{{ keyword }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Contact Information -->
+    {% if opportunity.contact_info %}
+    <div class="section">
+        <div class="section-title">📧 Contact Information</div>
+        <div class="contact-info">
+            {% if opportunity.contact_info.website %}
+            <div><strong>🌐 Website:</strong> <a href="{{ opportunity.contact_info.website }}" target="_blank">{{ opportunity.contact_info.website }}</a></div>
+            {% endif %}
+            {% if opportunity.contact_info.email %}
+            <div style="margin-top: 10px;"><strong>📧 Email:</strong> <a href="mailto:{{ opportunity.contact_info.email }}">{{ opportunity.contact_info.email }}</a></div>
+            {% endif %}
+            {% if opportunity.contact_info.phone %}
+            <div style="margin-top: 10px;"><strong>📞 Phone:</strong> {{ opportunity.contact_info.phone }}</div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Source Article -->
+    {% if article %}
+    <div class="section">
+        <div class="section-title">📰 Source Article</div>
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+            <div><strong>Title:</strong> {{ article.title }}</div>
+            <div style="margin-top: 10px;"><strong>Source:</strong> {{ article.source }}</div>
+            <div style="margin-top: 10px;"><strong>Published:</strong> {{ article.published_date.strftime('%Y-%m-%d') }}</div>
+            <div style="margin-top: 10px;"><strong>URL:</strong> <a href="{{ article.url }}" target="_blank">{{ article.url }}</a></div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Actions -->
+    <div class="action-buttons">
+        <button 
+            onclick="toggleContacted({{ opportunity.id }})" 
+            class="btn {% if opportunity.contacted %}btn-secondary{% else %}btn-primary{% endif %}"
+            id="contact-btn"
+        >
+            {% if opportunity.contacted %}
+            Mark as Not Contacted
+            {% else %}
+            Mark as Contacted
+            {% endif %}
+        </button>
+        
+        {% if article %}
+        <a href="{{ article.url }}" target="_blank" class="btn btn-primary">Open Original Article</a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+async function toggleContacted(oppId) {
+    try {
+        const response = await fetch(`/opportunity/${oppId}/mark-contacted`, {
+            method: 'POST'
+        });
+        const data = await response.json();
+        
+        if (data.success) {
+            const btn = document.getElementById('contact-btn');
+            if (data.contacted) {
+                btn.textContent = 'Mark as Not Contacted';
+                btn.className = 'btn btn-secondary';
+            } else {
+                btn.textContent = 'Mark as Contacted';
+                btn.className = 'btn btn-primary';
+            }
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred');
+    }
+}
+</script>
+{% endblock %}
+
+

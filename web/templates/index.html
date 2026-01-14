@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .opportunities-grid {
+        display: grid;
+        gap: 20px;
+    }
+    
+    .opportunity-card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: all 0.2s;
+        border-left: 5px solid #667eea;
+    }
+    
+    .opportunity-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+    }
+    
+    .opportunity-card.high-priority {
+        border-left-color: #e74c3c;
+    }
+    
+    .opportunity-card.medium-priority {
+        border-left-color: #f39c12;
+    }
+    
+    .opportunity-card.low-priority {
+        border-left-color: #27ae60;
+    }
+    
+    .opportunity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 15px;
+    }
+    
+    .opportunity-title {
+        font-size: 1.4em;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .opportunity-meta {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #7f8c8d;
+        font-size: 0.95em;
+    }
+    
+    .opportunity-description {
+        color: #555;
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+    
+    .opportunity-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #ecf0f1;
+    }
+    
+    .score-badge {
+        font-size: 1.2em;
+        font-weight: bold;
+        padding: 5px 15px;
+        border-radius: 20px;
+        background: #ecf0f1;
+    }
+    
+    .contacted-badge {
+        background: #27ae60;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9em;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #7f8c8d;
+    }
+    
+    .empty-state-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Статистика -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total }}</div>
+        <div class="stat-label">Total Opportunities</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value priority-high">{{ stats.high }}</div>
+        <div class="stat-label">High Priority</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value priority-medium">{{ stats.medium }}</div>
+        <div class="stat-label">Medium Priority</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value priority-low">{{ stats.low }}</div>
+        <div class="stat-label">Low Priority</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.contacted }}</div>
+        <div class="stat-label">Contacted</div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filters">
+    <form method="get" class="filter-group">
+        <div>
+            <label for="priority">Priority:</label>
+            <select name="priority" id="priority" onchange="this.form.submit()">
+                <option value="">All</option>
+                <option value="high" {% if selected_priority == 'high' %}selected{% endif %}>High</option>
+                <option value="medium" {% if selected_priority == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="low" {% if selected_priority == 'low' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        
+        <div>
+            <label for="state">State:</label>
+            <select name="state" id="state" onchange="this.form.submit()">
+                <option value="">All</option>
+                {% for state in states %}
+                <option value="{{ state }}" {% if selected_state == state %}selected{% endif %}>{{ state }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        {% if selected_priority or selected_state %}
+        <a href="/" class="btn btn-secondary">Reset Filters</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Список возможностей -->
+{% if opportunities %}
+<div class="opportunities-grid">
+    {% for opp in opportunities %}
+    <div class="opportunity-card {{ opp.priority_level }}-priority">
+        <div class="opportunity-header">
+            <div>
+                <div class="opportunity-title">{{ opp.organization_name }}</div>
+                {% if opp.grant_name %}
+                <div style="color: #7f8c8d;">{{ opp.grant_name }}</div>
+                {% endif %}
+            </div>
+            <div>
+                {% if opp.priority_level == 'high' %}
+                <span class="priority-high">🔴 HIGH</span>
+                {% elif opp.priority_level == 'medium' %}
+                <span class="priority-medium">🟡 MEDIUM</span>
+                {% else %}
+                <span class="priority-low">🟢 LOW</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="opportunity-meta">
+            {% if opp.city and opp.state %}
+            <div class="meta-item">
+                📍 {{ opp.city }}, {{ opp.state }}
+            </div>
+            {% endif %}
+            
+            {% if opp.grant_amount %}
+            <div class="meta-item">
+                💰 ${{ "{:,.0f}".format(opp.grant_amount) }}
+            </div>
+            {% endif %}
+            
+            <div class="meta-item">
+                📅 {{ opp.created_at.strftime('%Y-%m-%d') }}
+            </div>
+        </div>
+        
+        {% if opp.grant_purpose %}
+        <div class="opportunity-description">
+            {{ opp.grant_purpose[:300] }}{% if opp.grant_purpose|length > 300 %}...{% endif %}
+        </div>
+        {% endif %}
+        
+        {% if opp.technology_focus %}
+        <div style="color: #667eea; margin-bottom: 10px;">
+            <strong>Технологии:</strong> {{ opp.technology_focus[:200] }}{% if opp.technology_focus|length > 200 %}...{% endif %}
+        </div>
+        {% endif %}
+        
+        <div class="opportunity-footer">
+            <div>
+                <span class="score-badge">⭐ {{ "%.0f"|format(opp.relevance_score) }}/100</span>
+                {% if opp.contacted %}
+                <span class="contacted-badge">✓ Contacted</span>
+                {% endif %}
+            </div>
+            <a href="/opportunity/{{ opp.id }}" class="btn btn-primary">View Details →</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">🔍</div>
+    <h2>No Opportunities Found</h2>
+    <p>Try changing the filters or run the agent to collect new articles.</p>
+    <p style="margin-top: 20px;">
+        <code>python main.py</code>
+    </p>
+</div>
+{% endif %}
+{% endblock %}
+
+

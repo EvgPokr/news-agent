@@ -1,0 +1,30 @@
+# Environment
+.env
+venv/
+env/
+*.pyc
+__pycache__/
+
+# Database
+*.db
+*.sqlite
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+logs/
+agent_output.log
+web_app.log
+
+# OS
+.DS_Store
+
+# Exports
+*_export_*.csv
+
+# Railway
+.railway/
